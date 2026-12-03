@@ -16,6 +16,10 @@ internal static class Vanilla
 
     // Workbench keywords
     public static readonly FormKey CraftingSmithingForge = K(0x088105);
+    public static readonly FormKey VendorItemClutter = K(0x0914E9);
+    public static readonly FormKey ITMGenericUpSD = K(0x03C7BA);
+    public static readonly FormKey ITMGenericDownSD = K(0x03C7B9);
+    public const string MeshNote01 = @"Clutter\Books\Note01.nif";
     public static readonly FormKey CraftingSmithingSharpeningWheel = K(0x088108);
     public static readonly FormKey CraftingSmithingArmorTable = K(0x0ADB78);
     public static readonly FormKey MagicDisallowEnchanting = K(0x0C27BD);

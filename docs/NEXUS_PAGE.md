@@ -45,7 +45,7 @@ Each recipe also needs the material's smithing perk. Weight, speed and reach sta
 Smithing 30 plus the material's perk. Armor rating stays vanilla; engraved pieces count as enchanted (Arcane Blacksmith to improve, can't be disenchanted).
 
 [size=4][b]Clean forge menu[/b][/size]
-A recipe only appears while you carry the item it starts from, so the forge doesn't fill up with hundreds of entries you can't use.
+A recipe only appears while you carry the item it starts from, so the forge doesn't fill up with hundreds of entries you can't use. Prefer to see them all from the start? Craft the free [b]Forge Ledger[/b] at any forge and keep it on you: every recipe stays listed, greyed out with its requirements, until you can make it. Drop the ledger to go back. (Skill and perk requirements still apply.)
 
 [size=4][b]Requirements[/b][/size]
 [list]

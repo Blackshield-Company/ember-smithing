@@ -8,7 +8,7 @@ A Skyrim Special Edition mod that adds more to do at the forge. Put vanilla weap
 
 - Game: Skyrim Special Edition / Anniversary Edition 1.6.x (also fine on 1.5.97). Works on Windows and on Linux through Proton.
 - Requirements: none beyond the base game. No SKSE, no SkyUI, no DLC, no Creation Club content.
-- Plugin: `EmberSmithing.esp`, ESL-flagged (537 records, FormIDs 0x800–0xA18, well inside the ESL range), Skyrim.esm is the only master. No vanilla records edited, no scripts.
+- Plugin: `EmberSmithing.esp`, ESL-flagged (540 records, FormIDs 0x800–0xA1B, well inside the ESL range), Skyrim.esm is the only master. No vanilla records edited, no scripts.
 - Compatible with [Blackshield Company](https://github.com/Blackshield-Company/blackshield-company), [Daedric Ledger: Bounties of Oblivion](https://github.com/Blackshield-Company/bounties-of-oblivion), [Contract Hunter](https://github.com/Blackshield-Company/contract-hunter) and [Steel Oath](https://github.com/Blackshield-Company/steel-oath): separate prefix (`EMB_`), no shared records.
 
 ## Heat-tempering (forge)
@@ -35,7 +35,17 @@ Covers 17 vanilla pieces: Iron, Steel, Dwarven, Orcish, Ebony, Hide, Leather, El
 
 Needs Smithing 30 and the material's perk. Armor rating and weight stay as in vanilla. Engraved pieces count as enchanted: they can be improved at a workbench with Arcane Blacksmith, can't be enchanted again, and can't be disenchanted.
 
-Recipes only show up at the forge while you carry the item they start from, so the menu doesn't fill up with recipes you can't use.
+By default a recipe only shows up at the forge while you carry the item it starts from, so the menu doesn't fill up with recipes you can't use.
+
+### Option: always show recipes
+
+If you'd rather see every recipe from the start (greyed out, with what it needs listed) instead of having them pop in when you pick something up, turn on **always show recipes**. It's an in-game option, not an installer choice, and it can be switched at any time:
+
+- **On:** at any forge, craft the **Forge Ledger (show all Ember recipes)**. It's free, weighs nothing, and is listed only while you don't have one. While it's in your inventory, every Ember Smithing recipe stays listed. The vanilla menu greys out the ones you can't make yet and shows their components, including the item they start from.
+- **Off:** drop the ledger or put it in a container.
+- **Console (PC):** `set EMB_AlwaysShowRecipes to 1` turns it on without the ledger, and `set EMB_AlwaysShowRecipes to 0` turns that back off.
+
+The option only lifts the "carry the item" rule. The Smithing level and material perk a recipe needs still decide whether it is listed, the same as for vanilla recipes. The game lists any recipe whose conditions pass, so showing a recipe before you have the skill or perk would also let you craft it. There are still no scripts.
 
 ## Install
 
