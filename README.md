@@ -4,7 +4,7 @@
 
 A Skyrim Special Edition mod that adds more to do at the forge. Put vanilla weapons back into the fire for three tiers of heat-tempering, and engrave vanilla armor with protective runes. All new records, crafted at the vanilla forges and improved at the vanilla grindstones and workbenches.
 
-**Status: v0.1.0, early beta.** It passes every automated check in the build (plugin validation, a type check of every vanilla reference, byte-exact round trip, FOMOD schema) but has not been playtested in-game yet. Expect rough edges and please report what you find. See [docs/TESTING.md](docs/TESTING.md).
+**Status: v0.1.1, early beta.** It passes every automated check in the build (plugin validation, a type check of every vanilla reference, byte-exact round trip, FOMOD schema) but has not been playtested in-game yet. Expect rough edges and please report what you find. See [docs/TESTING.md](docs/TESTING.md).
 
 - Game: Skyrim Special Edition / Anniversary Edition 1.6.x (also fine on 1.5.97). Works on Windows and on Linux through Proton.
 - Requirements: none beyond the base game. No SKSE, no SkyUI, no DLC, no Creation Club content.

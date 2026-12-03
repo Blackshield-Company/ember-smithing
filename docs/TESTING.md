@@ -1,6 +1,6 @@
-# In-game test checklist (v0.1.0, early beta)
+# In-game test checklist (v0.1.1, early beta)
 
-v0.1.0 ships as an early beta. It passed every automated build check but hasn't been played in-game yet. This checklist is for players and testers who want to confirm everything works, and for the next round of fixes.
+v0.1.1 ships as an early beta. It passed every automated build check but hasn't been played in-game yet. This checklist is for players and testers who want to confirm everything works, and for the next round of fixes.
 
 Open the console with `~`. `player.additem` needs a full FormID, which depends on your load order. ESL-flagged plugins show up as `FE` + a 3-digit slot (`xxx`) + the record's own 3 digits. Find the slot with:
 

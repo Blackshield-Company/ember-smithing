@@ -1,17 +1,17 @@
 # Nexus Mods page: Ember Smithing
 
-Early beta: v0.1.0 passed every automated build check but hasn't been playtested in-game. The page says so up front. Exact upload-form values are in [NEXUS_FIELDS.md](NEXUS_FIELDS.md).
+Early beta: v0.1.1 passes every automated build check but hasn't been playtested in-game. The page says so up front. Exact upload-form values are in [NEXUS_FIELDS.md](NEXUS_FIELDS.md).
 
 ## Page settings
 
 - **Game:** Skyrim Special Edition
 - **Mod name:** Ember Smithing
-- **Version:** 0.1.0 (early beta)
+- **Version:** 0.1.1 (early beta)
 - **Category:** Weapons and Armour
 - **Suggested tags:** Crafting, Smithing, Weapons, Armour, Lore-Friendly, ESL, No SKSE, No Scripts
 - **Requirements:** none.
 - **Permissions (suggested):** source on GitHub under MIT, so allow modification and conversions with credit. Don't allow re-uploads of the archive itself.
-- **File to upload:** `EmberSmithing-0.1.0.zip` (FOMOD), main file, named "Ember Smithing".
+- **File to upload:** `EmberSmithing-0.1.1.zip` (FOMOD), main file, named "Ember Smithing".
 
 ## Description (paste into the BBCode editor)
 
@@ -19,7 +19,7 @@ Early beta: v0.1.0 passed every automated build check but hasn't been playtested
 [center][size=6][b]EMBER SMITHING[/b][/size]
 [size=3][i]Back into the fire. Heat-temper your blades, engrave your armor.[/i][/size]
 
-[size=3][color=#e0a030][b]EARLY BETA (v0.1.0)[/b]: this version passes every automated build check but hasn't been playtested in-game yet. Please report bugs in the Bugs tab or on GitHub.[/color][/size][/center]
+[size=3][color=#e0a030][b]EARLY BETA (v0.1.1)[/b]: this version passes every automated build check but hasn't been playtested in-game yet. Please report bugs in the Bugs tab or on GitHub.[/color][/size][/center]
 
 [line]
 

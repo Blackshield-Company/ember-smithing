@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
+Still early beta. This release adds an in-game option to keep every recipe listed at the forge, and ships the lowercase Data-folder fix from main. 0.1.1 itself has not been playtested in game yet.
+
 ### Added
 - In-game option to always show recipes. Craft the free **Forge Ledger (show all Ember recipes)** at any forge and keep it in your inventory: every Ember Smithing recipe stays listed, greyed out with its components until you can make it, instead of appearing only once you carry the starting item. Drop or store the ledger to turn it off. On PC, `set EMB_AlwaysShowRecipes to 1` does the same. Skill and perk requirements still decide what is listed. Still no scripts. 3 new records (FormIDs 0xA19 to 0xA1B), nothing renumbered, safe on existing saves.
 

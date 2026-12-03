@@ -4,7 +4,7 @@ Game: Skyrim Special Edition
 
 Mod name: Ember Smithing
 
-Version: 0.1.0 (early beta)
+Version: 0.1.1 (early beta)
 
 Category: Weapons and Armour
 
@@ -12,9 +12,9 @@ Short summary (200 chars):
 Three tiers of forge heat-tempering for 42 vanilla weapons, plus fire, frost and stamina engravings for vanilla armor and shields. Vanilla forges, no scripts. Base game only, ESL, no SKSE. Early beta.
 
 Main file:
-- File: EmberSmithing-0.1.0.zip (FOMOD installer)
+- File: EmberSmithing-0.1.1.zip (FOMOD installer)
 - File name: Ember Smithing
-- File version: 0.1.0
+- File version: 0.1.1
 - File category: Main Files
 - File description: Early beta. FOMOD installer with EmberSmithing.esp (ESL-flagged, no scripts). Requires only Skyrim Special Edition / Anniversary Edition (1.5.97 or 1.6.x).
 
