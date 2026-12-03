@@ -60,6 +60,29 @@ internal sealed class Builder
     // ----------------------------------------------------------------------------------------
     public void Build()
     {
+        // --- "Always show recipes" option (no scripts) ----------------------------------------------
+        // A recipe that starts from an item normally lists only while the player carries that item.
+        // With the option on it always lists; the vanilla menu greys it out and shows what it needs.
+        // On: carry the Forge Ledger (crafted free at any forge) or `set EMB_AlwaysShowRecipes to 1`.
+        // Off: drop or store the ledger (and set the global back to 0 if you used the console).
+        var showAll = new GlobalShort(Id("EMB_AlwaysShowRecipes"), R) { EditorID = "EMB_AlwaysShowRecipes", Data = 0 };
+        _mod.Globals.Add(showAll);
+        _showAllGlobal = showAll.FormKey;
+        _ledger = Add(new MiscItem(Id("EMB_ForgeLedger"), R)
+        {
+            EditorID = "EMB_ForgeLedger",
+            Name = "Forge Ledger (show all Ember recipes)",
+            ObjectBounds = Bounds(new short[] { -8, -5, 0, 8, 5, 0 }),
+            Model = new Model { File = MeshNote01 },
+            PickUpSound = L<ISoundDescriptorGetter>(ITMGenericUpSD).AsNullable(),
+            PutDownSound = L<ISoundDescriptorGetter>(ITMGenericDownSD).AsNullable(),
+            Keywords = new() { L<IKeywordGetter>(VendorItemClutter) },
+            Value = 0,
+            Weight = 0,
+        }).FormKey;
+        Recipe("EMB_RecipeForgeLedger", _ledger, CraftingSmithingForge, new(),
+            new() { ItemCount(_ledger, CompareOperator.EqualTo, 0) });
+
         // --- Heat-tempered weapons ---------------------------------------------------------------
         foreach (var w in _data.Weapons)
         {
@@ -75,7 +98,7 @@ internal sealed class Builder
                 if (t == 0) { items.Add((mat.Ingot, 1)); items.Add((Firewood, 2)); }
                 else if (t == 1) { items.Add((mat.Ingot, 1)); items.Add((Charcoal, 2)); }
                 else { items.Add((mat.Ingot, 2)); items.Add((FireSalts, 1)); }
-                var conds = new List<Condition> { Carries(previous), SmithingAtLeast(tier.Smithing) };
+                var conds = new List<Condition>(CarriesOrShowAll(previous)) { SmithingAtLeast(tier.Smithing) };
                 if (mat.Perk is { } perk) conds.Add(HasPerk(perk));
                 Recipe($"EMB_Recipe{tier.Key}{Compact(w.Name)}", weapon.FormKey, CraftingSmithingForge, items, conds);
                 Recipe($"EMB_Temper{tier.Key}{Compact(w.Name)}", weapon.FormKey, CraftingSmithingSharpeningWheel,
@@ -127,7 +150,7 @@ internal sealed class Builder
                 var eng = Engravings[e];
                 var edid = $"EMB_{eng.Key}Engraved{Compact(a.Name)}";
                 var armor = Add(MakeArmor(edid, $"{eng.Prefix} {a.Name}", a, enchantments[e], (uint)Math.Round(a.Value * 1.5, MidpointRounding.AwayFromZero) + 100));
-                var conds = new List<Condition> { Carries(K(a.FormId)), SmithingAtLeast(EngraveSmithing) };
+                var conds = new List<Condition>(CarriesOrShowAll(K(a.FormId))) { SmithingAtLeast(EngraveSmithing) };
                 if (mat.Perk is { } perk) conds.Add(HasPerk(perk));
                 Recipe($"EMB_Recipe{eng.Key}Engraved{Compact(a.Name)}", armor.FormKey, CraftingSmithingForge,
                     new() { (K(a.FormId), 1), (IngotSilver, 1), (eng.Extra, eng.ExtraCount) }, conds);
@@ -239,6 +262,28 @@ internal sealed class Builder
         var d = new GetItemCountConditionData();
         d.ItemOrList.Link.SetTo(item);
         return Cond.Make(d, 1, CompareOperator.GreaterThanOrEqualTo);
+    }
+
+    private FormKey _showAllGlobal;
+    private FormKey _ledger;
+
+    /// <summary>
+    /// (EMB_AlwaysShowRecipes == 1 OR carries the Forge Ledger OR carries the item). The game binds OR
+    /// tighter than AND, so the Smithing and perk conditions that follow still apply to every branch:
+    /// the option only lifts the "carry the item" rule, never the skill or perk gates.
+    /// </summary>
+    private IEnumerable<Condition> CarriesOrShowAll(FormKey item)
+    {
+        yield return Cond.Global(_showAllGlobal, CompareOperator.EqualTo, 1, or: true);
+        yield return ItemCount(_ledger, CompareOperator.GreaterThanOrEqualTo, 1, or: true);
+        yield return Carries(item);
+    }
+
+    private static Condition ItemCount(FormKey item, CompareOperator op, float value, bool or = false)
+    {
+        var d = new GetItemCountConditionData();
+        d.ItemOrList.Link.SetTo(item);
+        return Cond.Make(d, value, op, or);
     }
 
     private static Condition SmithingAtLeast(int value)

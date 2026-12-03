@@ -1,6 +1,6 @@
-# In-game test checklist (v0.1.0, early beta)
+# In-game test checklist (v0.1.1, early beta)
 
-v0.1.0 ships as an early beta. It passed every automated build check but hasn't been played in-game yet. This checklist is for players and testers who want to confirm everything works, and for the next round of fixes.
+v0.1.1 ships as an early beta. It passed every automated build check but hasn't been played in-game yet. This checklist is for players and testers who want to confirm everything works, and for the next round of fixes.
 
 Open the console with `~`. `player.additem` needs a full FormID, which depends on your load order. ESL-flagged plugins show up as `FE` + a 3-digit slot (`xxx`) + the record's own 3 digits. Find the slot with:
 
@@ -52,7 +52,15 @@ There are no scripts, so there is no Papyrus log to check. If something is wrong
 - [ ] At a workbench, engraved armor can only be improved with Arcane Blacksmith.
 - [ ] Engraved armor can't be disenchanted at an arcane enchanter.
 
-## 3. General
+## 3. Always show recipes
+- [ ] At a forge without the ledger: **Forge Ledger (show all Ember recipes)** is listed and needs no components. Craft it: it lands in the inventory with 0 weight, and the ledger recipe disappears.
+- [ ] With the ledger, Smithing 20 and no Iron Sword: **Heat-Tempered Iron Sword** is listed, greyed out, and its requirements show the Iron Sword (0). Pick up an Iron Sword, 1 iron ingot and 2 firewood: it becomes craftable.
+- [ ] With the ledger and Smithing 15: the heat-tempering recipes are still hidden (skill gate kept). Without Steel Smithing, steel recipes stay hidden.
+- [ ] Drop the ledger: recipes for items you don't carry disappear again and the ledger recipe is listed again.
+- [ ] Console: `set EMB_AlwaysShowRecipes to 1` lists them without the ledger; `set EMB_AlwaysShowRecipes to 0` hides them again.
+- [ ] Load a save made with 0.1.0: no errors, the forge behaves as before until the ledger is made.
+
+## 4. General
 - [ ] Item values look reasonable at a merchant (see ITEMS.md).
 - [ ] The vanilla recipes for the base items are unchanged.
 - [ ] Save, quit, reload: crafted items are still there.
