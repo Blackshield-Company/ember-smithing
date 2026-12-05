@@ -9,12 +9,15 @@
 | `EMB_Ember/Hearth/BellowsEngraving` + `...EngravingEffect` | ENCH + MGEF | 3 + 3 | Constant-effect enchantments on the engraved armor (new value-modifier effects, so no vanilla effect is reused or changed). |
 | `EMB_Recipe*` | COBJ (forge) | 177 | Tier and engraving recipes, keyword `CraftingSmithingForge`. |
 | `EMB_Temper*` | COBJ (grindstone / workbench) | 177 | Tempering recipes for every new item, keywords `CraftingSmithingSharpeningWheel` and `CraftingSmithingArmorTable`. |
+| `EMB_AlwaysShowRecipes`, `EMB_ForgeLedger`, `EMB_RecipeForgeLedger` | GLOB, MISC, COBJ | 3 | Always-show option (below). |
+| `EMB_TemperCarryQuest` | QUST | 1 | Start-game quest; alias 0 is forced to the player and runs `EMB_TemperCarryAlias` (needs SKSE). |
+| `EMB_CarryOutputs` | FLST | 1 | Every item a forge recipe makes; the script's inventory event filter. |
 
-540 records, FormIDs 0x800–0xA1B. The ESL range allows 0x800–0xFFF (2048 records), so the plugin stays ESL-flagged with plenty of room.
+542 records, FormIDs 0x800–0xA1D. The ESL range allows 0x800–0xFFF (2048 records), so the plugin stays ESL-flagged with plenty of room.
 
 ## Recipe conditions
 
-- Forge recipes: `GetGlobalValue EMB_AlwaysShowRecipes == 1` OR `GetItemCount EMB_ForgeLedger >= 1` OR `GetItemCount <starting item> >= 1` (only listed while you carry it, unless the always-show option is on). The game binds OR tighter than AND, so this is one group and the Smithing and perk conditions after it still apply, `GetBaseActorValue Smithing >= 20 / 45 / 70` (tiers) or `>= 30` (engravings), and `HasPerk <material perk>` (none for iron, hide and leather).
+- Forge recipes: `GetGlobalValue EMB_AlwaysShowRecipes == 1` OR `GetItemCount EMB_ForgeLedger >= 1` OR `GetItemCount <starting item> >= 1` (only listed while you carry it, unless the always-show option is on). The game binds OR tighter than AND, so this is one group and the Smithing and perk conditions after it still apply, `GetBaseActorValue Smithing >= 20 / 45 / 70` (tiers) or `>= 30` (engravings), and `HasPerk <material perk>` (none for iron, hide and leather). Then two guards for the tempering carry, ANDed: `GetItemCount <starting item> <= 1` and `GetItemCount <made item> == 0`.
 - Tempering recipes: the vanilla rule, `EPTemperingItemIsEnchanted == 0 OR HasPerk ArcaneBlacksmith`. The new items keep the vanilla material keywords, so the vanilla smithing perks double tempering on them as usual.
 
 ## Where the item data comes from
@@ -32,14 +35,44 @@ The new weapons and armor have to repeat the vanilla item's data (mesh, sounds, 
 - **Engravings on armor only**: weapon enchantments need charge and soul-gem handling to feel right, so weapons get heat-tempering and armor gets engravings.
 - **No new meshes or textures**: the tiers and engravings look exactly like the vanilla item. The name tells them apart.
 
-## Always-show option (no scripts)
+## Always-show option (records only)
 
-The player asked for recipes to stay visible (greyed out, with their requirements) instead of appearing when the starting item is picked up, and for it to be an in-game choice, not a FOMOD option. The mod has no scripts, MCM or power, so the option is built from records only:
+The player asked for recipes to stay visible (greyed out, with their requirements) instead of appearing when the starting item is picked up, and for it to be an in-game choice, not a FOMOD option. There is no MCM or power, and the option needs no script, so it is built from records only:
 
 - `EMB_AlwaysShowRecipes` (GLOB, short, default 0): the console switch.
-- `EMB_ForgeLedger` (MISC, 0 weight, 0 value, vanilla note mesh): the in-game switch. Carrying it turns the option on, dropping or storing it turns it off. This works on every platform, including consoles without the command console.
+- `EMB_ForgeLedger` (MISC 0xA1A, 0 weight, 0 value, vanilla note mesh), named **Always Show Ember Recipes** (0.1.1: "Forge Ledger (show all Ember recipes)"; renamed in place, same record type and FormID, so items in existing saves pick up the new name): the in-game switch. Carrying it turns the option on, dropping or storing it turns it off. This works on every platform, including consoles without the command console.
 - `EMB_RecipeForgeLedger` (COBJ at the forge, no components): makes the ledger. It is listed only while `GetItemCount EMB_ForgeLedger == 0`.
 
 Every heat-tempering and engraving recipe's carry condition becomes `global == 1 OR ledger >= 1 OR carries the item`. The tempering (grindstone and workbench) recipes are unchanged. The skill and perk conditions are deliberately not bypassed: a listed recipe can be crafted as soon as its components are in the inventory, so listing it early would skip the gate.
 
-Save compatibility: three new records at new FormIDs (0xA19 to 0xA1B), nothing renumbered, no scripts, nothing stored in the save except the ledger item itself. Removing the mod removes the ledger along with the other items it made.
+Save compatibility: three new records at new FormIDs (0xA19 to 0xA1B), nothing renumbered, nothing stored in the save except the ledger item itself.
+
+Smithing XP: forge XP comes from the made item's value, and the ledger is worth 0, so the recipe should give none. Not confirmed in game; a player saw XP from it with an XP mod installed.
+
+## Tempering carry (SKSE)
+
+**Problem.** A tier or engraving recipe consumes its starting item and creates a new base form. Item health (the grindstone or workbench improvement) and a player-made enchantment live on the consumed instance, so they were lost: refine an Iron Sword to 15, heat-temper it, and the Heat-Tempered sword showed 10. Order mattered, which it shouldn't.
+
+**Approach: read before, apply after.** The engine gives no hook before a craft, and inventory items have no reference to read from, so:
+
+1. **Read.** `OnSit` at furniture with `CraftingSmithingForge` (or `CraftingSmithingSkyforge`) starts a forge visit. The `Crafting Menu` opening starts one too if the furniture wasn't identified, but never at a grindstone, workbench, smelter, tanning rack, cooking pot, alchemy lab or enchanter (`OtherStationKeywords`). For each starting item form (the 42 vanilla weapons, Heat-Tempered and Ember-Forged tiers, the 17 vanilla armor pieces) the player carries exactly one of, the script reads item health and (weapons) the player-made enchantment: its effects, magnitudes, areas, durations, charge and maximum charge. A worn item is read in place with `WornObject`. Any other item is dropped with `DropObject` (giving a reference), read, and added straight back with `AddItem(ref)`, which keeps all its extra data. Only improved or enchanted items are stored, up to 128 per visit.
+2. **Apply.** `OnItemAdded` (filtered to `EMB_CarryOutputs`, no source container, no reference: i.e. crafted) queues the made item. Its starting form comes from the index maps (`TierWeapons[3w+t]` starts from `VanillaWeapons[w]` or `TierWeapons[3w+t-1]`, `EngravedArmors[3a+e]` from `VanillaArmors[a]`), which `CarryCheck.cs` verifies against the recipes at build time. If that form has a ready reading **and** the player no longer has any of it (so this recipe really consumed it), the reading is marked spent, copied to the made form (so the next tier forged in the same visit carries it on), and applied: the made item is dropped, `SetItemHealthPercent` raises it to the reading (never lowers), weapons get the enchantment re-created with `CreateEnchantment` plus `SetItemCharge`, and it is added back.
+3. **End.** On `Crafting Menu` close (or `OnGetUp` with no menu open) the script waits 0.5 s for late events, handles them, and stops watching. Readings from one visit are never used in another.
+
+**Why the guards.** `GetItemCount <starting item> <= 1` and `GetItemCount <made item> == 0` on every forge recipe mean there is only ever one candidate instance of each. The script never has to guess which copy the engine consumed or which copy it created, so an improvement can't be copied onto a second item or put on the wrong one. Without them, the engine's choice of copy can't be seen from Papyrus.
+
+**Robustness.**
+- Nothing is duplicated: a reading moves once (`spent`), only when its form is gone from the inventory, and only within the visit it was taken in.
+- Nothing is lowered: health is only ever raised, an existing enchantment on the made item is never replaced, and plain items are left alone.
+- Nothing is lost by the script: the drop/pick-up of a read item happens in one step, and the engine still does the consuming and creating itself. If the script fails, the result is 0.1.1 behaviour (improvement lost), never an extra item.
+- One thread at a time (`busy`), and the queue is handled lowest tier first, so a Heat-Tempered made and forged into Ember-Forged in quick succession still carries through.
+- Without SKSE (`SKSE.GetVersionRelease() == 0`) it shows a notice on load and does nothing.
+
+**Limits.**
+- Engraved armor carries its own engraving, so a player-made enchantment on the vanilla piece is replaced, as before. Only health carries.
+- A custom item name is not carried. Enchantments with more than 4 effects (only possible with mods) are not carried.
+- The drop/pick-up can lose a hotkey (favourite) on a non-worn starting item, and the item may show as "new" in the inventory. Worn items aren't touched.
+- If the crafting menu opens before the read at `OnSit` has finished (a very large inventory, or a mod that skips the sit animation), an item forged before it was read keeps 0.1.1 behaviour.
+- Not playtested in game yet (see TESTING.md, section 4).
+
+**Save compatibility.** Two new records (0xA1C, 0xA1D), nothing renumbered. The quest starts on load in an existing save. Uninstalling leaves script data in the save (see the README).

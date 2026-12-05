@@ -4,4 +4,23 @@
   <requiredInstallFiles>
     <folder source="00 Core" destination="" />
   </requiredInstallFiles>
+  <installSteps order="Explicit">
+    <installStep name="Options">
+      <optionalFileGroups order="Explicit">
+        <group name="Extras" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="Papyrus source files">
+              <description>Requires SKSE64. Installs the .psc script source to Data\Source\Scripts. Only needed if you want to read or recompile the script. Players can skip this.</description>
+              <files>
+                <folder source="10 Papyrus Sources" destination="" />
+              </files>
+              <typeDescriptor>
+                <type name="Optional" />
+              </typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+  </installSteps>
 </config>

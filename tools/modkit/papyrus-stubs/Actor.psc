@@ -27,3 +27,9 @@ Event OnObjectUnequipped(Form akBaseObject, ObjectReference akReference)
 EndEvent
 Spell Function GetEquippedSpell(Int aiSource) native
 Race Function GetRace() native
+Bool Function IsEquipped(Form akItem) native
+Float Function GetActorValue(String asValueName) native
+Event OnSit(ObjectReference akFurniture)
+EndEvent
+Event OnGetUp(ObjectReference akFurniture)
+EndEvent

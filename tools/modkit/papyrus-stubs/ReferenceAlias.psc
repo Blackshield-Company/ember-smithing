@@ -23,3 +23,11 @@ Event OnPlayerLoadGame()
 EndEvent
 Event OnLocationChange(Location akOldLoc, Location akNewLoc)
 EndEvent
+Function AddInventoryEventFilter(Form akFilter) native
+Function RemoveAllInventoryEventFilters() native
+Event OnItemAdded(Form akBaseItem, Int aiItemCount, ObjectReference akItemReference, ObjectReference akSourceContainer)
+EndEvent
+Event OnSit(ObjectReference akFurniture)
+EndEvent
+Event OnGetUp(ObjectReference akFurniture)
+EndEvent
