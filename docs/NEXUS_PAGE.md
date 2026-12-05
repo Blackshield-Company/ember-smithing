@@ -55,11 +55,11 @@ A recipe only appears while you carry the item it starts from, so the forge does
 [*]Skyrim Special Edition or Anniversary Edition (1.5.97 or 1.6.x). Works on Steam under Proton on Linux.
 [*][url=https://skse.silverlock.org/]SKSE64[/url], the build for your game version. This SKSE version (0.2) is PC only.
 [*]Nothing else. No Address Library, SkyUI, DLC or Creation Club content.
-[*]Consoles stay on 0.1.1 (no SKSE, no scripts, improvements do not carry over).
+[*]Consoles stay on 0.1.1 and get nothing from 0.2: no one-of-each recipe rule, no improvement carry, and no 0.2 build.
 [/list]
 
 [size=4][b]Installation[/b][/size]
-Install with [b]Mod Organizer 2[/b] or [b]Vortex[/b] (FOMOD installer) and enable [b]EmberSmithing.esp[/b]. It's ESL-flagged, so it doesn't take a full load-order slot. PC only for this SKSE version (0.2); consoles stay on 0.1.1. Install SKSE64 first. Adding it to an existing save is fine.
+Install with [b]Mod Organizer 2[/b] or [b]Vortex[/b] (FOMOD installer) and enable [b]EmberSmithing.esp[/b]. It's ESL-flagged, so it doesn't take a full load-order slot. PC only for this SKSE version (0.2); consoles stay on 0.1.1 and get nothing from 0.2. Install SKSE64 first. Adding it to an existing save is fine.
 
 [size=4][b]Compatibility[/b][/size]
 [list]

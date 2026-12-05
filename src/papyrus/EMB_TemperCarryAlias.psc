@@ -32,6 +32,7 @@ Bool busy = False          ; one thread at a time reads or moves items
 Bool snapped = False       ; the starting items were read for this forge visit
 Bool sessionActive = False ; created items are being watched
 Int stationKind = 0        ; furniture the player sat at: 0 unknown, 1 forge, 2 other station
+Bool noticed = False       ; "carry only one" notice, at most once this visit
 
 ; ---- readings (one per item form; the guards keep each form to one instance) ----------------------------
 Form[] eForm
@@ -101,6 +102,7 @@ Function Setup()
 	snapped = False
 	sessionActive = False
 	stationKind = 0
+	noticed = False
 	queueCount = 0
 	ClearReadings()
 	skseOk = SKSE.GetVersionRelease() > 0
@@ -195,8 +197,12 @@ Function BeginSession()
 	busy = True
 	ClearReadings()
 	queueCount = 0
+	noticed = False
 	ReadAll()
-	; Watch for crafts only after our own re-adds have finished (see OnItemAdded).
+	MaybeHint()
+	; Start watching after the snapshot. AddItem(ref) is latent, so a late re-add
+	; event can still arrive after this; the source-count and spent-state guards
+	; keep that harmless. See OnItemAdded.
 	sessionActive = True
 	busy = False
 	Pump()
@@ -221,47 +227,86 @@ Function EndSession()
 	Pump()
 	snapped = False
 	stationKind = 0
+	noticed = False
 EndFunction
 
 ; =========================================================================================================
 ; Reading the starting items
 ; =========================================================================================================
 Function ReadAll()
-	; The "carry only one" notice is shown whenever a starting item has two or more
-	; copies, even without the always-show item: a hidden recipe has no in-game text,
-	; and a records-only hint would need a dummy recipe per item.
 	Actor player = GetActorReference()
-	String several = ""
 	Int i = 0
 	While i < VanillaWeapons.Length
-		several = ReadOne(player, VanillaWeapons[i], several)
+		ReadOne(player, VanillaWeapons[i])
 		i += 1
 	EndWhile
 	i = 0
 	While i < TierWeapons.Length
 		If i % 3 != 2 ; Dragonfire starts nothing
-			several = ReadOne(player, TierWeapons[i], several)
+			ReadOne(player, TierWeapons[i])
 		EndIf
 		i += 1
 	EndWhile
 	i = 0
 	While i < VanillaArmors.Length
-		several = ReadOne(player, VanillaArmors[i], several)
+		ReadOne(player, VanillaArmors[i])
 		i += 1
 	EndWhile
-	If several != ""
-		Debug.Notification("Ember Smithing: carry only one " + several + " to forge it.")
-	EndIf
 EndFunction
 
-; Reads the one instance of akItem the player carries. Returns the name for the "carry only one" hint.
-String Function ReadOne(Actor player, Form akItem, String several)
+; One notice per forge visit, and only if a forge recipe is actually hidden by the
+; one-of-each guards: more than one of the starting item, or already carrying what
+; that recipe makes. A hidden recipe has no in-game text of its own.
+Function MaybeHint()
+	If noticed
+		Return
+	EndIf
+	Actor player = GetActorReference()
+	If !player
+		Return
+	EndIf
+	Int i = 0
+	While i < TierWeapons.Length
+		Form source
+		If i % 3 == 0
+			source = VanillaWeapons[i / 3]
+		Else
+			source = TierWeapons[i - 1]
+		EndIf
+		If HintIfBlocked(player, source, TierWeapons[i])
+			Return
+		EndIf
+		i += 1
+	EndWhile
+	i = 0
+	While i < EngravedArmors.Length
+		If HintIfBlocked(player, VanillaArmors[i / 3], EngravedArmors[i])
+			Return
+		EndIf
+		i += 1
+	EndWhile
+EndFunction
+
+Bool Function HintIfBlocked(Actor player, Form source, Form output)
+	Int nSource = player.GetItemCount(source)
+	If nSource > 1
+		Debug.Notification("Ember Smithing: carry only one " + source.GetName() + " to forge it.")
+		noticed = True
+		Return True
+	EndIf
+	If nSource >= 1 && player.GetItemCount(output) >= 1
+		Debug.Notification("Ember Smithing: put away your " + output.GetName() + " to forge another.")
+		noticed = True
+		Return True
+	EndIf
+	Return False
+EndFunction
+
+; Reads the one instance of akItem the player carries.
+Function ReadOne(Actor player, Form akItem)
 	Int n = player.GetItemCount(akItem)
 	If n != 1
-		If n > 1 && several == ""
-			Return akItem.GetName()
-		EndIf
-		Return several
+		Return
 	EndIf
 	Float health = 1.0
 	Float charge = 0.0
@@ -292,7 +337,7 @@ String Function ReadOne(Actor player, Form akItem, String several)
 	Else
 		ObjectReference ref = player.DropObject(akItem, 1)
 		If !ref
-			Return several
+			Return
 		EndIf
 		health = ref.GetItemHealthPercent()
 		If !asArmor
@@ -310,7 +355,6 @@ String Function ReadOne(Actor player, Form akItem, String several)
 			StoreEnchantment(e, ench)
 		EndIf
 	EndIf
-	Return several
 EndFunction
 
 ; =========================================================================================================
@@ -320,9 +364,11 @@ Event OnItemAdded(Form akBaseItem, Int aiItemCount, ObjectReference akItemRefere
 	; A crafted item arrives with no container and no reference. A dropped, non-persistent
 	; ref re-added with AddItem(ref) can look the same, so ReadAll's own re-adds of
 	; Heat-Tempered and Ember-Forged weapons (they are both starting items and CarryOutputs)
-	; would be queued if we were already watching. We only set sessionActive after ReadAll,
-	; so those re-adds are ignored. The source-count and spent-state guards would also have
-	; left them harmless (the starting item is still in the inventory).
+	; would be queued if we were already watching. Watching starts after ReadAll, which
+	; ignores most of those re-adds, but AddItem(ref) is latent: an event from the last
+	; re-add can still arrive afterwards. The source-count and spent-state guards keep
+	; that harmless (the starting item is still in the inventory). A real craft during
+	; ReadAll is missed and keeps 0.1.1 behaviour.
 	If !sessionActive || akSourceContainer || akItemReference
 		Return
 	EndIf

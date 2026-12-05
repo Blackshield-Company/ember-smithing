@@ -27,15 +27,15 @@ Covers 42 vanilla weapons: Iron, Steel, Orcish, Dwarven, Elven, Glass and Ebony 
 
 Sharpening at a grindstone or improving at a workbench sets an item's quality (Fine, Superior, ... Legendary). A forge recipe uses up the item it starts from and makes a new one, so without help that quality would be lost. With SKSE installed, the new item keeps it, so the steps stack in any order: refine first and then heat-temper, or heat-temper first and then refine, and you end up with the same weapon. The same goes for Ember-Forged and Dragonfire, and for engraving a piece of armor you already improved at a workbench. A heat-tempered weapon also keeps an enchantment you put on it yourself. The quality is never lowered.
 
-To keep this exact, a recipe is listed only while you carry **one** of the item it starts from and **none** of the item it makes. That rule is in the plugin, so it applies with or without SKSE. Carrying two Iron Swords, or an Iron Sword and a Heat-Tempered Iron Sword already, hides the Heat-Tempered Iron Sword recipe until you put the extra one away. Sitting at a forge with more than one of a starting item shows a notice (with SKSE); a hidden recipe has no other in-game explanation.
+To keep this exact, a recipe is listed only while you carry **one** of the item it starts from and **none** of the item it makes. On PC that rule is in the plugin, so it applies with or without SKSE. Carrying two Iron Swords, or an Iron Sword and a Heat-Tempered Iron Sword already, hides the Heat-Tempered Iron Sword recipe until you put the extra one away. With SKSE, sitting at a forge shows a "carry only one" notice at most once per visit, and only when a recipe is actually hidden by that rule. A hidden recipe has no other in-game explanation.
 
 How it works: when you sit down at a forge, the script reads the improvement of each Ember starting item you carry one of. It reads a worn item where it is; any other item is dropped and picked straight back up in the same moment. When a recipe then makes a tier or an engraving, the reading moves onto the new item. Details and limits are in [docs/DESIGN.md](docs/DESIGN.md#tempering-carry-skse).
 
 Limits:
 - Engraving replaces an enchantment you put on the vanilla armor piece yourself (engraved pieces carry their engraving instead). Only the improvement carries over to engraved armor.
 - A custom name you gave an enchanted weapon is not kept. The new tier shows its own name.
-- Without SKSE the mod still loads and the recipes still work, but improvements are lost as in 0.1.1 (you'll see a notice on load). The one-of-each recipe rule above still applies: it is in the plugin, not the script.
-- The SKSE version (0.2) is PC only. Consoles stay on 0.1.1, which has no scripts and does not carry improvements.
+- Without SKSE on PC, the mod still loads and the recipes still work, but improvements are lost as in 0.1.1 (you'll see a notice on load). The one-of-each recipe rule above still applies: it is in the plugin, not the script.
+- The SKSE version (0.2) is PC only. Consoles stay on 0.1.1 and get nothing from 0.2: no one-of-each recipe rule, no improvement carry, and no 0.2 build.
 
 ## Engraving (forge)
 

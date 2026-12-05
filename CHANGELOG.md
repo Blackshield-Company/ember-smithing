@@ -13,7 +13,7 @@ Needs SKSE64 from this version on.
 - Requires SKSE64. One new script (`EMB_TemperCarryAlias`) on a new start-game quest (`EMB_TemperCarryQuest`, 0xA1D) and one new FormList (`EMB_CarryOutputs`, 0xA1C). Nothing renumbered; the plugin stays ESL-flagged. The script and quest are stored in your save, so the mod is no longer safe to remove mid-playthrough (see Uninstalling in the README). Without SKSE it still loads but improvements are lost as before, with a notice on load. The one-of-each recipe rule still applies without SKSE.
 - The free always-show recipe is now called **Always Show Ember Recipes** (was "Forge Ledger (show all Ember recipes)"). Same item and FormID, so ledgers you already have just show the new name.
 - The FOMOD can install the script source (optional).
-- The SKSE version (0.2) is PC only. Consoles stay on 0.1.1.
+- The SKSE version (0.2) is PC only. Consoles stay on 0.1.1 and get nothing from 0.2: no one-of-each recipe rule, no improvement carry, and no 0.2 build.
 
 ## [0.1.1] - 2026-12-02
 

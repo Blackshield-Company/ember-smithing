@@ -95,8 +95,9 @@ Guards (no duplicates, no guessing):
 - [ ] Carry an Iron Sword and a Heat-Tempered Iron Sword: the Heat-Tempered recipe is not listed until the Heat-Tempered one is stashed.
 - [ ] After every forge step: exactly one of the new item, none of the starting item, and no other item in the inventory gained an improvement or enchantment.
 - [ ] At a grindstone and a workbench (and an alchemy lab, enchanter, smelter) nothing is dropped or changed, and improving an Ember item there doesn't change any other item.
-- [ ] Sit at a forge carrying a sharpened Heat-Tempered Iron Sword and a sharpened Iron Sword, then get up without crafting. Both keep their improvement and label; nothing else in the inventory changes (the script's own re-adds are not treated as crafts).
-- [ ] Carry two Iron Swords and sit at a forge **without** Always Show Ember Recipes: the Heat-Tempered recipe is hidden, and a notice still says to carry only one Iron Sword.
+- [ ] Sit at a forge carrying a sharpened Heat-Tempered Iron Sword and a sharpened Iron Sword, then get up without crafting. Both keep their improvement and label; nothing else in the inventory changes. (Most of the script's own re-adds happen before it starts watching; a late AddItem event can still arrive afterwards, but the carry guards keep it harmless.) The Heat-Tempered recipe is hidden (you already have the result), and one "carry only one" notice appears.
+- [ ] Carry two Iron Swords and sit at a forge **without** Always Show Ember Recipes: the Heat-Tempered recipe is hidden, and one notice says to carry only one Iron Sword. Sitting down again with both still in the inventory: at most one notice per visit.
+- [ ] Carry one Iron Sword only (no Heat-Tempered Iron Sword): no "carry only one" notice.
 - [ ] Hotkeys: favourite a spare (not worn) Iron Sword, sit at a forge, get up. Note whether it is still favourited (known possible side effect of the read).
 - [ ] Look at the floor in front of the forge after a visit: no items left behind.
 

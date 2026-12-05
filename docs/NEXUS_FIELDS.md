@@ -23,7 +23,7 @@ Requirements:
 - DLC requirements: none (Skyrim.esm only; no Dawnguard, Hearthfire, Dragonborn or Creation Club content)
 - Off-site requirements: SKSE64 from https://skse.silverlock.org/ (if the Nexus SKSE page isn't used)
 - Not needed: Address Library, SkyUI
-- Platforms: the SKSE version (0.2) is PC only; consoles stay on 0.1.1
+- Platforms: the SKSE version (0.2) is PC only. Consoles stay on 0.1.1 and get nothing from 0.2: no one-of-each recipe rule, no improvement carry, and no 0.2 build.
 
 Permissions (suggestion; code is MIT on GitHub):
 - Upload to other sites: no (link to the Nexus page or GitHub instead)
