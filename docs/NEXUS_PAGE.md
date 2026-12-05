@@ -94,6 +94,9 @@ Open source (MIT): [url=https://github.com/Blackshield-Company/ember-smithing]gi
 [*][url=https://github.com/GandaG/fomod-schema]FOMOD schema[/url] by GandaG.
 [*]Bethesda Game Studios for Skyrim.
 [/list]
+
+[center][img]https://raw.githubusercontent.com/Blackshield-Company/ember-smithing/main/docs/knight-a.gif[/img]
+[size=2][color=#9AA0A8]A [url=https://github.com/Blackshield-Company]Blackshield Company[/url] mod · [url=https://github.com/Blackshield-Company/ember-smithing]source[/url][/color][/size][/center]
 ```
 
 ## Screenshots to capture in-game
