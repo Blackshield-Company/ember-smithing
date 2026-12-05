@@ -1,4 +1,4 @@
-# Item reference (v0.1.1)
+# Item reference (v0.2.0)
 
 Generated from `src/plugin/vanilla-items.json` and the tier rules in `Builder.cs`. Local FormIDs are the last three hex digits (in game: `FE` + load-order slot + these digits).
 

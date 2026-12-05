@@ -4,7 +4,9 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 ## [Unreleased]
 
-Needs SKSE64 from this version on.
+## [0.2.0] - 2026-12-04
+
+Still early beta. SKSE64 required. 0.2 is PC only; consoles stay on 0.1.1 and get nothing from 0.2. Not yet playtested in game.
 
 ### Fixed
 - Improvements now carry over when you forge the next tier, so tempering stacks in any order. Before, heat-tempering or ember-forging a weapon you had already sharpened at a grindstone made a fresh, unimproved weapon (refine to 15, heat-temper, and it dropped to 10). Now the Heat-Tempered, Ember-Forged and Dragonfire weapon keeps the improvement, and a player-made enchantment on it too. Engraving a piece of armor keeps its workbench improvement. Nothing is ever lowered. To keep this exact, a forge recipe is listed only while you carry one of the item it starts from and none of the item it makes.
