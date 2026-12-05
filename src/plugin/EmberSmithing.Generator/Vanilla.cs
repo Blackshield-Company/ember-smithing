@@ -23,6 +23,18 @@ internal static class Vanilla
     public static readonly FormKey CraftingSmithingSharpeningWheel = K(0x088108);
     public static readonly FormKey CraftingSmithingArmorTable = K(0x0ADB78);
     public static readonly FormKey MagicDisallowEnchanting = K(0x0C27BD);
+    public static readonly FormKey PlayerRef = K(0x000014);
+
+    // Crafting station keywords (furniture), used by the tempering carry script to tell a forge
+    // from the stations where it must not run. Looked up in Mutagen.Bethesda.FormKeys.SkyrimSE.
+    public static readonly FormKey CraftingSmithingSkyforge = K(0x0F46CE);
+    public static readonly FormKey CraftingSmelter = K(0x0A5CCE);
+    public static readonly FormKey CraftingTanningRack = K(0x07866A);
+    public static readonly FormKey CraftingCookpot = K(0x0A5CB3);
+    public static readonly FormKey WICraftingAlchemy = K(0x04F6E6);
+    public static readonly FormKey WICraftingEnchanting = K(0x04F6DD);
+    public static readonly FormKey IsAlchemy = K(0x02A40B);
+    public static readonly FormKey IsEnchanting = K(0x06E2A3);
 
     // Materials
     public static readonly FormKey IngotIron = K(0x05ACE4);

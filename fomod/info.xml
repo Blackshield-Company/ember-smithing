@@ -4,7 +4,7 @@
   <Author>synthalorian</Author>
   <Version>@VERSION@</Version>
   <Website>https://github.com/Blackshield-Company/ember-smithing</Website>
-  <Description>Heat-tempering tiers for vanilla weapons and engraved vanilla armor, crafted at the forge and improved at grindstones and workbenches. New records only. Early beta.</Description>
+  <Description>Heat-tempering tiers for vanilla weapons and engraved vanilla armor, crafted at the forge and improved at grindstones and workbenches. Improvements carry over when you forge the next tier, in any order. Requires SKSE64. Early beta.</Description>
   <Groups>
     <element>Weapons and Armour</element>
   </Groups>

@@ -24,6 +24,7 @@ The build tooling for the Blackshield mod series, written to be reused by every 
 
 ## Changelog
 
+- **Ember Smithing (tempering carry):** vanilla stubs gained `ObjectReference.DropObject`/`GetItemHealthPercent`/`AddInventoryEventFilter`/`RemoveAllInventoryEventFilters`/`OnItemAdded`, `Actor.IsEquipped`/`GetActorValue`/`OnSit`/`OnGetUp`, `ReferenceAlias.AddInventoryEventFilter`/`RemoveAllInventoryEventFilters`/`OnItemAdded`/`OnSit`/`OnGetUp`, `Utility.WaitMenuMode` and an empty `Enchantment`. No SKSE functions were added here: Ember Smithing keeps its SKSE declarations in its own `src/papyrus-skse-stubs/`, so mods that promise "no SKSE" still fail to build if they call one.
 - **Bounties of Oblivion (mod 2):** validator checks quest text tags, message button counts and an expected-unfilled list. Stubs gained `Form.RegisterForSleep`/`UnregisterForSleep`, `OnSleepStart`/`OnSleepStop`, `Quest.UpdateCurrentInstanceGlobal` and `Potion`. Removed `Form.GetName`, which is an SKSE addition and must not be used by mods that promise "no SKSE". Generators set `QuestFormVersion = 65` (what the SE Creation Kit writes; Mutagen's default is 255).
 - **Blackshield Company (mod 1):** initial version.
 

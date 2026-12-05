@@ -71,7 +71,9 @@ internal sealed class Builder
         _ledger = Add(new MiscItem(Id("EMB_ForgeLedger"), R)
         {
             EditorID = "EMB_ForgeLedger",
-            Name = "Forge Ledger (show all Ember recipes)",
+            // Named for what it does, so it stands out in the forge list (0.1.1 called it "Forge Ledger
+            // (show all Ember recipes)"). Same record and FormID, so ledgers in existing saves just show the new name.
+            Name = "Always Show Ember Recipes",
             ObjectBounds = Bounds(new short[] { -8, -5, 0, 8, 5, 0 }),
             Model = new Model { File = MeshNote01 },
             PickUpSound = L<ISoundDescriptorGetter>(ITMGenericUpSD).AsNullable(),
@@ -84,8 +86,12 @@ internal sealed class Builder
             new() { ItemCount(_ledger, CompareOperator.EqualTo, 0) });
 
         // --- Heat-tempered weapons ---------------------------------------------------------------
+        // The carry script (EMB_TemperCarryAlias) relies on this order: TierWeapons[3 * w + t].
+        var vanillaWeapons = new List<FormKey>();
+        var tierWeapons = new List<FormKey>();
         foreach (var w in _data.Weapons)
         {
+            vanillaWeapons.Add(K(w.FormId));
             var mat = MaterialOf(w.Material);
             FormKey previous = K(w.FormId);
             for (int t = 0; t < Tiers.Length; t++)
@@ -100,7 +106,9 @@ internal sealed class Builder
                 else { items.Add((mat.Ingot, 2)); items.Add((FireSalts, 1)); }
                 var conds = new List<Condition>(CarriesOrShowAll(previous)) { SmithingAtLeast(tier.Smithing) };
                 if (mat.Perk is { } perk) conds.Add(HasPerk(perk));
+                conds.AddRange(OneInstanceGuards(previous, weapon.FormKey));
                 Recipe($"EMB_Recipe{tier.Key}{Compact(w.Name)}", weapon.FormKey, CraftingSmithingForge, items, conds);
+                tierWeapons.Add(weapon.FormKey);
                 Recipe($"EMB_Temper{tier.Key}{Compact(w.Name)}", weapon.FormKey, CraftingSmithingSharpeningWheel,
                     new() { (mat.Ingot, 1) }, TemperConditions());
                 previous = weapon.FormKey;
@@ -142,8 +150,12 @@ internal sealed class Builder
             return Add(ench).FormKey;
         }).ToArray();
 
+        // The carry script relies on this order too: EngravedArmors[3 * a + e].
+        var vanillaArmors = new List<FormKey>();
+        var engravedArmors = new List<FormKey>();
         foreach (var a in _data.Armors)
         {
+            vanillaArmors.Add(K(a.FormId));
             var mat = MaterialOf(a.Material);
             for (int e = 0; e < Engravings.Length; e++)
             {
@@ -152,13 +164,76 @@ internal sealed class Builder
                 var armor = Add(MakeArmor(edid, $"{eng.Prefix} {a.Name}", a, enchantments[e], (uint)Math.Round(a.Value * 1.5, MidpointRounding.AwayFromZero) + 100));
                 var conds = new List<Condition>(CarriesOrShowAll(K(a.FormId))) { SmithingAtLeast(EngraveSmithing) };
                 if (mat.Perk is { } perk) conds.Add(HasPerk(perk));
+                conds.AddRange(OneInstanceGuards(K(a.FormId), armor.FormKey));
                 Recipe($"EMB_Recipe{eng.Key}Engraved{Compact(a.Name)}", armor.FormKey, CraftingSmithingForge,
                     new() { (K(a.FormId), 1), (IngotSilver, 1), (eng.Extra, eng.ExtraCount) }, conds);
+                engravedArmors.Add(armor.FormKey);
                 Recipe($"EMB_Temper{eng.Key}Engraved{Compact(a.Name)}", armor.FormKey,
                     CraftingSmithingArmorTable,
                     new() { (mat.Ingot, 1) }, TemperConditions());
             }
         }
+
+        BuildTemperCarry(vanillaWeapons, tierWeapons, vanillaArmors, engravedArmors);
+    }
+
+    // ----------------------------------------------------------------------------------------
+    // Tempering carry (needs SKSE)
+    // ----------------------------------------------------------------------------------------
+
+    private const byte VanillaQuestFormVersion = 65; // what the SE Creation Kit writes (see tools/modkit/README.md)
+
+    /// <summary>
+    /// A forge recipe consumes its starting item and creates a brand-new one, so a grindstone or workbench
+    /// improvement on the starting item would be lost. A start-game quest puts EMB_TemperCarryAlias on the
+    /// player: it reads the starting items' item health (and a weapon's player-made enchantment) when the
+    /// player sits at a forge and moves it onto the item the recipe creates. See docs/DESIGN.md.
+    /// </summary>
+    private void BuildTemperCarry(List<FormKey> vanillaWeapons, List<FormKey> tierWeapons, List<FormKey> vanillaArmors, List<FormKey> engravedArmors)
+    {
+        var outputs = new FormList(Id("EMB_CarryOutputs"), R) { EditorID = "EMB_CarryOutputs" };
+        foreach (var k in tierWeapons.Concat(engravedArmors))
+            outputs.Items.Add(new FormLink<ISkyrimMajorRecordGetter>(k));
+        _mod.FormLists.Add(outputs);
+
+        var qKey = Id("EMB_TemperCarryQuest");
+        var quest = Add(new Quest(qKey, R)
+        {
+            EditorID = "EMB_TemperCarryQuest",
+            Flags = Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce,
+            Priority = 0,
+            Type = Quest.TypeEnum.None,
+            QuestFormVersion = VanillaQuestFormVersion,
+        });
+        quest.Aliases.Add(new QuestAlias
+        {
+            ID = 0, Type = QuestAlias.TypeEnum.Reference, Name = "Player",
+            ForcedReference = new FormLinkNullable<IPlacedGetter>(PlayerRef),
+        });
+        quest.NextAliasID = 1;
+        quest.VirtualMachineAdapter = Vmad.QuestAdapter().WithAliasScripts(qKey, 0, Vmad.Script("EMB_TemperCarryAlias",
+            Vmad.ObjList("VanillaWeapons", vanillaWeapons.ToArray()),
+            Vmad.ObjList("TierWeapons", tierWeapons.ToArray()),
+            Vmad.ObjList("VanillaArmors", vanillaArmors.ToArray()),
+            Vmad.ObjList("EngravedArmors", engravedArmors.ToArray()),
+            Vmad.Obj("CarryOutputs", outputs.FormKey),
+            Vmad.ObjList("ForgeKeywords", CraftingSmithingForge, CraftingSmithingSkyforge),
+            Vmad.ObjList("OtherStationKeywords", CraftingSmithingSharpeningWheel, CraftingSmithingArmorTable, CraftingSmelter,
+                CraftingTanningRack, CraftingCookpot, WICraftingAlchemy, WICraftingEnchanting, IsAlchemy, IsEnchanting),
+            Vmad.Obj("AlwaysShowRecipes", _showAllGlobal),
+            Vmad.Obj("ForgeLedger", _ledger)));
+    }
+
+    /// <summary>
+    /// ANDed after the skill and perk conditions: list a forge recipe only while the player carries at most
+    /// one of the item it starts from and none of the item it makes. The carry script can then always tell
+    /// which instance the recipe consumed and which one it created, so an improvement is never copied onto
+    /// a second item or applied to the wrong one.
+    /// </summary>
+    private static IEnumerable<Condition> OneInstanceGuards(FormKey source, FormKey output)
+    {
+        yield return ItemCount(source, CompareOperator.LessThanOrEqualTo, 1);
+        yield return ItemCount(output, CompareOperator.EqualTo, 0);
     }
 
     // ----------------------------------------------------------------------------------------

@@ -4,7 +4,7 @@ Generated from `src/plugin/vanilla-items.json` and the tier rules in `Builder.cs
 
 ## Heat-tempered weapons
 
-Damage is base damage before skill, perks and grindstone tempering. Weight is unchanged from the vanilla weapon.
+Damage is base damage before skill, perks and grindstone tempering. Weight is unchanged from the vanilla weapon. With SKSE, an improvement made at a grindstone carries over to the next tier, so the improved damage is the tier's base damage plus that improvement whichever order you work in.
 
 | Vanilla weapon | Damage | Heat-Tempered | Ember-Forged | Dragonfire | IDs (HT / EF / DF) |
 |---|---|---|---|---|---|
@@ -53,7 +53,7 @@ Damage is base damage before skill, perks and grindstone tempering. Weight is un
 
 ## Engraved armor
 
-Armor rating and weight are unchanged from the vanilla piece. Value is 1.5 × vanilla + 100.
+Armor rating and weight are unchanged from the vanilla piece. Value is 1.5 × vanilla + 100. With SKSE, a workbench improvement on the vanilla piece carries over to the engraved one.
 
 | Vanilla piece | Armor | Ember-Engraved (Resist Fire 20%) | Hearth-Engraved (Resist Frost 20%) | Bellows-Engraved (Stamina regen +25%) |
 |---|---|---|---|---|

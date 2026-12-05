@@ -56,6 +56,7 @@ internal static class Program
         Console.WriteLine($"[generate] wrote {outPath}");
 
         var errors = PluginValidator.Validate(outPath, new PapyrusIndex(papyrusDir), new HashSet<ModKey> { Skyrim }, reportPath, builder.ExpectedUnfilled);
+        errors += CarryCheck.Run(outPath);
         return errors == 0 ? 0 : 1;
     }
 }

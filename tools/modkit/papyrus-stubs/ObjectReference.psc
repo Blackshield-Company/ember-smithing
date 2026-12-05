@@ -25,3 +25,9 @@ EndEvent
 Bool Function Is3DLoaded() native
 Event OnSpellCast(Form akSpell)
 EndEvent
+ObjectReference Function DropObject(Form akObject, Int aiCount = 1) native
+Float Function GetItemHealthPercent() native
+Function AddInventoryEventFilter(Form akFilter) native
+Function RemoveAllInventoryEventFilters() native
+Event OnItemAdded(Form akBaseItem, Int aiItemCount, ObjectReference akItemReference, ObjectReference akSourceContainer)
+EndEvent

@@ -8,8 +8,8 @@ Early beta: v0.1.1 passes every automated build check but hasn't been playtested
 - **Mod name:** Ember Smithing
 - **Version:** 0.1.1 (early beta)
 - **Category:** Weapons and Armour
-- **Suggested tags:** Crafting, Smithing, Weapons, Armour, Lore-Friendly, ESL, No SKSE, No Scripts
-- **Requirements:** none.
+- **Suggested tags:** Crafting, Smithing, Weapons, Armour, Lore-Friendly, ESL, SKSE (remove the old "No SKSE" and "No Scripts" tags)
+- **Requirements:** SKSE64 (set it as a Nexus requirement on the page).
 - **Permissions (suggested):** source on GitHub under MIT, so allow modification and conversions with credit. Don't allow re-uploads of the archive itself.
 - **File to upload:** `EmberSmithing-0.1.1.zip` (FOMOD), main file, named "Ember Smithing".
 
@@ -24,7 +24,7 @@ Early beta: v0.1.1 passes every automated build check but hasn't been playtested
 [line]
 
 [size=4][b]Summary[/b][/size]
-More to do at the forge, with no scripts at all. Put vanilla weapons back into the fire for three tiers of [b]heat-tempering[/b], each hitting harder than the last, and [b]engrave[/b] vanilla armor and shields with protective runes. Everything is crafted at the vanilla forges and can be improved at the vanilla grindstones and workbenches.
+More to do at the forge. Put vanilla weapons back into the fire for three tiers of [b]heat-tempering[/b], each hitting harder than the last, and [b]engrave[/b] vanilla armor and shields with protective runes. Everything is crafted at the vanilla forges and can be improved at the vanilla grindstones and workbenches.
 
 [size=4][b]Heat-tempering[/b][/size]
 42 vanilla weapons: Iron, Steel, Orcish, Dwarven, Elven, Glass and Ebony swords, war axes, maces, greatswords, battleaxes and warhammers.
@@ -34,6 +34,9 @@ More to do at the forge, with no scripts at all. Put vanilla weapons back into t
 [*][b]Dragonfire[/b]: +30% (at least +3). Smithing 70. The Ember-Forged weapon, 2 ingots, 1 fire salts.
 [/list]
 Each recipe also needs the material's smithing perk. Weight, speed and reach stay vanilla, and every tier can still be sharpened at a grindstone and enchanted.
+
+[size=4][b]Improvements carry over[/b][/size]
+Sharpen first and temper later, or the other way round: you end up with the same weapon. The next tier keeps the quality from the grindstone (and an enchantment you added yourself), and engraved armor keeps its workbench improvement. Needs SKSE. To keep it exact, a recipe shows only while you carry one of the item it starts from and none of the item it makes.
 
 [size=4][b]Engraving[/b][/size]
 17 vanilla pieces: Iron, Steel, Dwarven, Orcish, Ebony, Hide, Leather, Elven and Glass armor, plus their shields.
@@ -45,16 +48,18 @@ Each recipe also needs the material's smithing perk. Weight, speed and reach sta
 Smithing 30 plus the material's perk. Armor rating stays vanilla; engraved pieces count as enchanted (Arcane Blacksmith to improve, can't be disenchanted).
 
 [size=4][b]Clean forge menu[/b][/size]
-A recipe only appears while you carry the item it starts from, so the forge doesn't fill up with hundreds of entries you can't use. Prefer to see them all from the start? Craft the free [b]Forge Ledger[/b] at any forge and keep it on you: every recipe stays listed, greyed out with its requirements, until you can make it. Drop the ledger to go back. (Skill and perk requirements still apply.)
+A recipe only appears while you carry the item it starts from, so the forge doesn't fill up with hundreds of entries you can't use. Prefer to see them all from the start? Craft the free [b]Always Show Ember Recipes[/b] item at any forge (it was the "Forge Ledger" before) and keep it on you: every recipe stays listed, greyed out with its requirements, until you can make it. Drop the ledger to go back. (Skill and perk requirements still apply.)
 
 [size=4][b]Requirements[/b][/size]
 [list]
 [*]Skyrim Special Edition or Anniversary Edition (1.5.97 or 1.6.x). Works on Steam under Proton on Linux.
-[*]Nothing else. No SKSE, no SkyUI, no DLC, no Creation Club content.
+[*][url=https://skse.silverlock.org/]SKSE64[/url], the build for your game version. This SKSE version (0.2) is PC only.
+[*]Nothing else. No Address Library, SkyUI, DLC or Creation Club content.
+[*]Consoles stay on 0.1.1 and get nothing from 0.2: no one-of-each recipe rule, no improvement carry, and no 0.2 build.
 [/list]
 
 [size=4][b]Installation[/b][/size]
-Install with [b]Mod Organizer 2[/b] or [b]Vortex[/b] (FOMOD installer) and enable [b]EmberSmithing.esp[/b]. It's ESL-flagged, so it doesn't take a full load-order slot. No scripts: safe to add at any time.
+Install with [b]Mod Organizer 2[/b] or [b]Vortex[/b] (FOMOD installer) and enable [b]EmberSmithing.esp[/b]. It's ESL-flagged, so it doesn't take a full load-order slot. PC only for this SKSE version (0.2); consoles stay on 0.1.1 and get nothing from 0.2. Install SKSE64 first. Adding it to an existing save is fine.
 
 [size=4][b]Compatibility[/b][/size]
 [list]
@@ -65,12 +70,13 @@ Install with [b]Mod Organizer 2[/b] or [b]Vortex[/b] (FOMOD installer) and enabl
 [/list]
 
 [size=4][b]Uninstalling[/b][/size]
-No scripts, so you can remove it any time. Items made with it disappear.
+It has a script and a small quest stored in your save, so removing it mid-playthrough isn't supported. Keep it for the playthrough, or go back to a save from before you installed it. If you remove it anyway, everything made with it disappears and the save keeps some inert leftover script data. Don't remove it at a forge or with the crafting menu open.
 
 [size=4][b]Known issues / early beta limits[/b][/size]
 [list]
 [*]Not playtested in-game yet. Found something? Please post it in the Bugs tab.
-[*]A recipe uses up one copy of the starting item. If you carry several (say, one improved and one plain), stash the one you want to keep.
+[*]A recipe shows only while you carry one copy of its starting item and none of what it makes. Stash extra copies to see it.
+[*]Engraving replaces an enchantment you put on the armor yourself (only the improvement carries over).
 [*]Not every vanilla item is covered yet: no daggers, bows, Daedric weapons, helmets, gauntlets or boots in this version.
 [*]The tiers look like the vanilla item. The name tells them apart.
 [/list]

@@ -4,6 +4,17 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 ## [Unreleased]
 
+Needs SKSE64 from this version on.
+
+### Fixed
+- Improvements now carry over when you forge the next tier, so tempering stacks in any order. Before, heat-tempering or ember-forging a weapon you had already sharpened at a grindstone made a fresh, unimproved weapon (refine to 15, heat-temper, and it dropped to 10). Now the Heat-Tempered, Ember-Forged and Dragonfire weapon keeps the improvement, and a player-made enchantment on it too. Engraving a piece of armor keeps its workbench improvement. Nothing is ever lowered. To keep this exact, a forge recipe is listed only while you carry one of the item it starts from and none of the item it makes.
+
+### Changed
+- Requires SKSE64. One new script (`EMB_TemperCarryAlias`) on a new start-game quest (`EMB_TemperCarryQuest`, 0xA1D) and one new FormList (`EMB_CarryOutputs`, 0xA1C). Nothing renumbered; the plugin stays ESL-flagged. The script and quest are stored in your save, so the mod is no longer safe to remove mid-playthrough (see Uninstalling in the README). Without SKSE it still loads but improvements are lost as before, with a notice on load. The one-of-each recipe rule still applies without SKSE.
+- The free always-show recipe is now called **Always Show Ember Recipes** (was "Forge Ledger (show all Ember recipes)"). Same item and FormID, so ledgers you already have just show the new name.
+- The FOMOD can install the script source (optional).
+- The SKSE version (0.2) is PC only. Consoles stay on 0.1.1 and get nothing from 0.2: no one-of-each recipe rule, no improvement carry, and no 0.2 build.
+
 ## [0.1.1] - 2026-12-02
 
 Still early beta. This release adds an in-game option to keep every recipe listed at the forge, and ships the lowercase Data-folder fix from main. 0.1.1 itself has not been playtested in game yet.
