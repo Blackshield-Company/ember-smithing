@@ -128,8 +128,21 @@ Event OnSit(ObjectReference akFurniture)
 EndEvent
 
 Event OnMenuOpen(String asMenuName)
-	; Fallback for forges that OnSit didn't identify (modded furniture, or no sit event).
-	If asMenuName == "Crafting Menu" && skseOk && stationKind != 2
+	; Fallback only when we can confirm a forge. OnSit usually does that from the furniture
+	; it was given. If it didn't fire, or the furniture had no recognised keyword (stationKind 0),
+	; classify whatever the player is actually using (SKSE GetFurnitureReference) and only then
+	; start a visit. Alchemy, enchanting, and anything we still can't name are left alone:
+	; 0.1.1 behaviour, no items dropped at the wrong station.
+	If asMenuName != "Crafting Menu" || !skseOk || stationKind == 2
+		Return
+	EndIf
+	If stationKind != 1
+		Actor player = GetActorReference()
+		If player
+			stationKind = KindOf(player.GetFurnitureReference())
+		EndIf
+	EndIf
+	If stationKind == 1
 		BeginSession()
 	EndIf
 EndEvent
@@ -182,8 +195,9 @@ Function BeginSession()
 	busy = True
 	ClearReadings()
 	queueCount = 0
-	sessionActive = True
 	ReadAll()
+	; Watch for crafts only after our own re-adds have finished (see OnItemAdded).
+	sessionActive = True
 	busy = False
 	Pump()
 EndFunction
@@ -193,7 +207,12 @@ Function EndSession()
 		stationKind = 0
 		Return
 	EndIf
-	; Let the last crafted items' events arrive, then handle them and stop watching.
+	; OnMenuClose and OnGetUp can both call this for one visit: the first has not yet
+	; cleared snapped during the wait below, so the second may also enter. Pump is safe
+	; either way (busy, or an empty queue if the first call already finished).
+	; Wait for late craft events, then handle them and stop watching. An event later
+	; than 0.5 s after the menu closes is ignored (sessionActive is already false) and
+	; keeps 0.1.1 behaviour; it never duplicates a carry.
 	Utility.WaitMenuMode(0.5)
 	sessionActive = False
 	While busy
@@ -208,24 +227,26 @@ EndFunction
 ; Reading the starting items
 ; =========================================================================================================
 Function ReadAll()
+	; The "carry only one" notice is shown whenever a starting item has two or more
+	; copies, even without the always-show item: a hidden recipe has no in-game text,
+	; and a records-only hint would need a dummy recipe per item.
 	Actor player = GetActorReference()
-	Bool hint = AlwaysShowRecipes.GetValue() >= 1.0 || player.GetItemCount(ForgeLedger) >= 1
 	String several = ""
 	Int i = 0
 	While i < VanillaWeapons.Length
-		several = ReadOne(player, VanillaWeapons[i], hint, several)
+		several = ReadOne(player, VanillaWeapons[i], several)
 		i += 1
 	EndWhile
 	i = 0
 	While i < TierWeapons.Length
 		If i % 3 != 2 ; Dragonfire starts nothing
-			several = ReadOne(player, TierWeapons[i], hint, several)
+			several = ReadOne(player, TierWeapons[i], several)
 		EndIf
 		i += 1
 	EndWhile
 	i = 0
 	While i < VanillaArmors.Length
-		several = ReadOne(player, VanillaArmors[i], hint, several)
+		several = ReadOne(player, VanillaArmors[i], several)
 		i += 1
 	EndWhile
 	If several != ""
@@ -234,10 +255,10 @@ Function ReadAll()
 EndFunction
 
 ; Reads the one instance of akItem the player carries. Returns the name for the "carry only one" hint.
-String Function ReadOne(Actor player, Form akItem, Bool hint, String several)
+String Function ReadOne(Actor player, Form akItem, String several)
 	Int n = player.GetItemCount(akItem)
 	If n != 1
-		If n > 1 && hint && several == ""
+		If n > 1 && several == ""
 			Return akItem.GetName()
 		EndIf
 		Return several
@@ -296,7 +317,12 @@ EndFunction
 ; Created items
 ; =========================================================================================================
 Event OnItemAdded(Form akBaseItem, Int aiItemCount, ObjectReference akItemReference, ObjectReference akSourceContainer)
-	; Crafted items come from no container and no reference. Our own pick-ups carry a reference.
+	; A crafted item arrives with no container and no reference. A dropped, non-persistent
+	; ref re-added with AddItem(ref) can look the same, so ReadAll's own re-adds of
+	; Heat-Tempered and Ember-Forged weapons (they are both starting items and CarryOutputs)
+	; would be queued if we were already watching. We only set sessionActive after ReadAll,
+	; so those re-adds are ignored. The source-count and spent-state guards would also have
+	; left them harmless (the starting item is still in the inventory).
 	If !sessionActive || akSourceContainer || akItemReference
 		Return
 	EndIf

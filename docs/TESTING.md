@@ -95,11 +95,13 @@ Guards (no duplicates, no guessing):
 - [ ] Carry an Iron Sword and a Heat-Tempered Iron Sword: the Heat-Tempered recipe is not listed until the Heat-Tempered one is stashed.
 - [ ] After every forge step: exactly one of the new item, none of the starting item, and no other item in the inventory gained an improvement or enchantment.
 - [ ] At a grindstone and a workbench (and an alchemy lab, enchanter, smelter) nothing is dropped or changed, and improving an Ember item there doesn't change any other item.
+- [ ] Sit at a forge carrying a sharpened Heat-Tempered Iron Sword and a sharpened Iron Sword, then get up without crafting. Both keep their improvement and label; nothing else in the inventory changes (the script's own re-adds are not treated as crafts).
+- [ ] Carry two Iron Swords and sit at a forge **without** Always Show Ember Recipes: the Heat-Tempered recipe is hidden, and a notice still says to carry only one Iron Sword.
 - [ ] Hotkeys: favourite a spare (not worn) Iron Sword, sit at a forge, get up. Note whether it is still favourited (known possible side effect of the read).
 - [ ] Look at the floor in front of the forge after a visit: no items left behind.
 
 Setup and saves:
-- [ ] Without SKSE: a notice on load says improvements won't carry over. The recipes still work and nothing errors in the game.
+- [ ] Without SKSE: a notice on load says improvements won't carry over. The recipes still work and nothing errors in the game. The one-of-each rule still hides a recipe if you carry two Iron Swords.
 - [ ] Add 0.1.x + this version to an existing save: `sqv EMB_TemperCarryQuest` shows it running and the carry works without a new game.
 - [ ] Save and reload, then repeat R → H: still carries.
 
